@@ -2,6 +2,12 @@
 
 一款纯前端、零依赖的 HTML5 Canvas 纵版太空射击游戏。双精度矢量美术、WebAudio 合成音效与动态音乐、Roguelite 强化系统 —— 全部代码即开即玩，无需构建、无需服务器。
 
+## 游戏画面
+
+| 主菜单 · 三舰选择 | 战斗 · 弹幕与道具 | 旗舰决战 · 三阶段 Boss | 结算 · 战绩统计 |
+| :---: | :---: | :---: | :---: |
+| ![菜单](screenshots/menu.png) | ![战斗](screenshots/battle.png) | ![Boss](screenshots/boss.png) | ![结算](screenshots/gameover.png) |
+
 ## 运行方式
 
 - **直接双击** `index.html` 即可在浏览器中游玩（完全离线可用）

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>星舰对决 · STARSHIP DUEL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <!-- 游戏舞台（HUD 随舞台缩放） -->
+  <div id="stage">
+    <div id="hud">
+      <div id="hudTop">
+        <div class="hud-left">
+          <div class="hud-label">SCORE</div>
+          <div id="hudScore">0</div>
+          <div id="hudHi">HI 0</div>
+        </div>
+        <div class="hud-right">
+          <div id="hudWave">WAVE 1</div>
+          <div id="hudMult">×1.0</div>
+        </div>
+      </div>
+
+      <div id="bossbar" class="hidden">
+        <div id="bossname">BOSS</div>
+        <div class="bar boss"><div id="bossfill"></div></div>
+      </div>
+
+      <div id="hudBottom">
+        <div id="hudBars">
+          <div class="barrow"><span class="barlabel">舰体</span><div class="bar hull"><div id="hullfill"></div></div></div>
+          <div class="barrow"><span class="barlabel">护盾</span><div class="bar shield"><div id="shieldfill"></div></div></div>
+          <div class="barrow"><span class="barlabel">超频</span><div class="bar od"><div id="odfill"></div></div></div>
+        </div>
+        <div id="hudRight">
+          <div id="hudBombs"></div>
+          <div id="hudWeapon">火力 LV1</div>
+        </div>
+      </div>
+
+      <div id="combo" class="hidden"><span id="comboNum">0</span> CHAIN</div>
+    </div>
+
+    <div id="banner" class="hidden"></div>
+    <div id="bosswarn" class="hidden">
+      <div class="warn-main">⚠ WARNING ⚠</div>
+      <div class="warn-sub">检测到敌方旗舰 · 全员一级战备</div>
+    </div>
+
+    <button id="bombBtn" title="炸弹 (空格)">💣<span id="bombBtnN"></span></button>
+    <button id="pauseBtn" title="暂停 (P)">❚❚</button>
+    <div id="odflash"></div>
+  </div>
+
+  <div id="vignette"></div>
+
+  <!-- 主菜单 -->
+  <div id="menu" class="overlay">
+    <div class="menu-inner">
+      <div class="title-sub">DEEP SPACE COMBAT SIMULATOR</div>
+      <h1 class="title">星舰<span>对决</span></h1>
+      <div class="title-en">— STARSHIP DUEL —</div>
+      <div id="bestline">最高分 <b id="menuBest">0</b>　·　累计击坠 <b id="menuKills">0</b></div>
+
+      <div id="ships"></div>
+
+      <div class="menu-btns">
+        <button id="btnStart" class="primary">出　击</button>
+        <button id="btnHelp">操作说明</button>
+        <button id="btnSettings">设　置</button>
+      </div>
+      <div class="hint">WASD / 方向键 / 鼠标 / 触屏 移动 · 自动开火 · 空格 / 右键 炸弹 · P 暂停</div>
+    </div>
+  </div>
+
+  <!-- 暂停 -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>战术暂停</h2>
+      <div id="pauseStats" class="mini-stats"></div>
+      <div class="col-btns">
+        <button id="btnResume" class="primary">继续作战</button>
+        <button id="btnPauseSettings">设置</button>
+        <button id="btnQuit">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 强化选择 -->
+  <div id="upgrade" class="overlay hidden">
+    <div class="up-inner">
+      <div class="up-title">补给舱已对接</div>
+      <div class="up-sub">选择一项舰体强化</div>
+      <div id="upCards"></div>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div id="gameover" class="overlay hidden">
+    <div class="panel wide">
+      <h2 id="goTitle">舰体损毁</h2>
+      <div id="newRecord" class="hidden">★ 新纪录 ★</div>
+      <div id="goScore">0</div>
+      <div id="goStats" class="stat-grid"></div>
+      <div class="col-btns">
+        <button id="btnRetry" class="primary">再次出击</button>
+        <button id="btnMenu">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div id="settings" class="overlay hidden">
+    <div class="panel">
+      <h2>设置</h2>
+      <div class="setrow"><label>音乐音量</label><input type="range" id="setMusic" min="0" max="100" value="60"><span id="setMusicV">60</span></div>
+      <div class="setrow"><label>音效音量</label><input type="range" id="setSfx" min="0" max="100" value="80"><span id="setSfxV">80</span></div>
+      <div class="setrow"><label>屏幕震动</label><button id="setShake" class="toggle on">开</button></div>
+      <div class="setrow"><label>高画质粒子</label><button id="setQuality" class="toggle on">开</button></div>
+      <div class="col-btns"><button id="btnSettingsBack" class="primary">返回</button></div>
+    </div>
+  </div>
+
+  <!-- 说明 -->
+  <div id="help" class="overlay hidden">
+    <div class="panel wide">
+      <h2>作战手册</h2>
+      <div class="help-body">
+        <p><b>移动</b>　WASD / 方向键；鼠标移入战场即跟随光标；触屏拖动（舰体在指尖上方）。舰体自动开火。</p>
+        <p><b>炸弹</b>　空格 / 鼠标右键 / 💣 按钮：清除全屏敌弹并转化为分数结晶，对全体敌人造成重创，短暂无敌。</p>
+        <p><b>擦弹</b>　让敌弹贴着舰体掠过（不命中）可获得分数并快速充能<b>超频槽</b>。超频充满后自动进入 7 秒超频：射速与火力大幅提升。</p>
+        <p><b>连击</b>　连续击坠提升分数倍率（最高 ×5），3 秒无击坠则衰减。中弹会清空连击。</p>
+        <p><b>补给</b>　击坠敌人掉落：<span class="pk P">P</span> 火力升级 · <span class="pk M">M</span> 追踪导弹 · <span class="pk S">S</span> 护盾 · <span class="pk H">H</span> 维修 · <span class="pk B">B</span> 炸弹 · <span class="pk G">◆</span> 分数结晶。</p>
+        <p><b>强化</b>　每 3 波结束可在补给舱三选一强化舰体；每 5 波遭遇敌方旗舰。护盾脱战 4 秒后自动回充。</p>
+        <p><b>暂停</b>　P / Esc；M 静音。</p>
+      </div>
+      <div class="col-btns"><button id="btnHelpBack" class="primary">明白</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/background.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/waves.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
